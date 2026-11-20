@@ -27,11 +27,11 @@ h1 i { font-style: normal; font-family: inherit; font-weight: 400; color: #a1a1a
 
 .strips-fan { position: relative; width: 480px; height: 560px; display: flex; align-items: center; justify-content: center; pointer-events: none; opacity: 1; }
 
-.fan-card { position: absolute; width: 270px; padding: 15px 15px 22px; border-radius: 10px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); user-select: none; }
+.fan-card { position: absolute; width: 250px; padding: 14px 14px 20px; border-radius: 10px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); user-select: none; }
 
 .card-header { display: flex; justify-content: space-between; align-items: center; font: 12px 'DM Mono'; letter-spacing: 0.1em; opacity: 0.9; }
 .card-photos { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
-.photo-slot { width: 100%; height: 135px; background: #2a2a30; overflow: hidden; border-radius: 4px; }
+.photo-slot { width: 100%; height: 125px; background: #2a2a30; overflow: hidden; border-radius: 4px; }
 .photo-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 .card-footer { text-align: center; margin-top: 7px; }
@@ -118,29 +118,29 @@ button svg { width: 15px; height: 15px; margin-left: 9px; vertical-align: -3px; 
 .shoot aside .primary { margin-top: 14px; }
 .waiting { max-width: 250px; text-align: center; color: #a0a0ab; font-size: 12px; line-height: 1.5; margin: 18px 0 12px; background: #22222a; padding: 10px 16px; border-radius: 8px; border: 1px solid #2e2e38; }
 
-.final-strip { width: 230px; background: #1b1b20; padding: 12px 12px 42px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6); color: #fff; position: relative; border-radius: 6px; overflow: hidden; }
+.final-strip { width: 165px; background: #1b1b20; padding: 8px 8px 32px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6); color: #fff; position: relative; border-radius: 6px; overflow: hidden; }
 .final-strip.light { background: #ffffff; color: #17171b; border: 1px solid #e6e6e6; }
 .final-strip.color { background: linear-gradient(150deg, #f6af9d, #91a7f7 48%, #eac780); color: #111115; }
 .final-strip.mix { background: linear-gradient(135deg, var(--mix-c1, #d90429), var(--mix-c2, #111115)); color: #ffffff; }
 
-.final-strip.vertical { display: flex; flex-direction: column; gap: 6px; width: 230px; }
-.strip-photo { height: 110px; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; background: #2a2a34; overflow: hidden; border-radius: 3px; }
+.final-strip.vertical { display: flex; flex-direction: column; gap: 4px; width: 165px; }
+.strip-photo { height: 78px; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; background: #2a2a34; overflow: hidden; border-radius: 3px; }
 .final-strip.light .strip-photo { background: #e8e8ed; }
 
-.final-strip.grid { width: 330px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-bottom: 48px; }
-.grid .strip-photo { height: 115px; grid-column: span 1; }
+.final-strip.grid { width: 235px; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding-bottom: 34px; }
+.grid .strip-photo { height: 80px; grid-column: span 1; }
 .final-strip.grid .strip-photo { grid-template-columns: 1fr; }
 
 .strip-photo > div { background: #1e1e26; min-width: 0; position: relative; }
 .final-strip.light .strip-photo > div { background: #dcdce2; }
 
-.final-strip b.brand-label { position: absolute; font: 9px 'DM Mono'; letter-spacing: .12em; bottom: 12px; left: 14px; line-height: 1.1; text-transform: uppercase; }
+.final-strip b.brand-label { position: absolute; font: 7.5px 'DM Mono'; letter-spacing: .12em; bottom: 8px; left: 10px; line-height: 1.1; text-transform: uppercase; }
 
 .sticker-item { position: absolute; cursor: move; user-select: none; z-index: 20; padding: 2px 6px; border-radius: 4px; touch-action: none; transition: border 0.15s; }
 .sticker-item.selected { outline: 1.5px dashed #5b9cf6; background: rgba(91, 156, 246, 0.15); }
 .sticker-item .sticker-delete { position: absolute; top: -10px; right: -10px; width: 18px; height: 18px; background: #ef4444; color: #fff; border-radius: 50%; border: 1px solid #fff; font-size: 11px; display: grid; place-content: center; cursor: pointer; line-height: 1; }
 
-.sticker-controls { margin-top: 14px; background: #22222a; border: 1px solid #32323e; border-radius: 10px; padding: 12px 16px; width: 100%; max-width: 330px; display: flex; flex-direction: column; gap: 10px; }
+.sticker-controls { margin-top: 14px; background: #22222a; border: 1px solid #32323e; border-radius: 10px; padding: 12px 16px; width: 100%; max-width: 235px; display: flex; flex-direction: column; gap: 10px; }
 .sticker-controls header { font: 11px 'DM Mono'; color: #5b9cf6; display: flex; justify-content: space-between; align-items: center; }
 .sticker-input-group { display: flex; gap: 8px; }
 .sticker-input-group input[type="text"] { flex: 1; background: #18181d; border: 1px solid #363644; border-radius: 6px; padding: 6px 10px; font-size: 12px; color: #ffffff; outline: none; }
@@ -263,8 +263,10 @@ button svg { width: 15px; height: 15px; margin-left: 9px; vertical-align: -3px; 
   .shoot aside { padding: 35px 20px 48px; }
   .camera-box { aspect-ratio: 1 / .84; }
   .join { padding: 25px; }
-  .final-strip { width: 200px; }
-  .final-strip.grid { width: 280px; }
+  .final-strip { width: 155px; }
+  .final-strip.grid { width: 220px; }
+  .strip-photo { height: 72px; }
+  .grid .strip-photo { height: 74px; }
 }
 
 @media (max-width: 680px) and (orientation: landscape) {
