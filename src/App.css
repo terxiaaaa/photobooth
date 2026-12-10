@@ -165,6 +165,14 @@ button svg { width: 15px; height: 15px; margin-left: 9px; vertical-align: -3px; 
 .pro-modal h3 { font-size: 22px; margin: 0 0 10px; color: #ffd700; }
 .pro-modal p { font-size: 13px; color: #c0c0ca; line-height: 1.5; margin-bottom: 22px; }
 
+@media (min-width: 681px) {
+  .final-strip { width: 140px; }
+  .final-strip.grid { width: 200px; }
+  .strip-photo { height: 65px; }
+  .grid .strip-photo { height: 68px; }
+  .strip-photo > div { padding: 3px; }
+}
+
 @media (max-width: 680px) {
   .landing { padding: 16px 20px; }
   .hero-wrapper {
