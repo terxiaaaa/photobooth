@@ -10,7 +10,6 @@ create table if not exists public.rooms (
   created_at timestamptz not null default now()
 );
 
--- untuk tabel rooms yang sudah ada (update, bukan buat baru)
 alter table public.rooms add column if not exists color1 text;
 alter table public.rooms add column if not exists color2 text;
 alter table public.rooms add column if not exists texts jsonb not null default '[]'::jsonb;
