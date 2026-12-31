@@ -165,6 +165,11 @@ button svg { width: 15px; height: 15px; margin-left: 9px; vertical-align: -3px; 
 .pro-modal h3 { font-size: 22px; margin: 0 0 10px; color: #ffd700; }
 .pro-modal p { font-size: 13px; color: #c0c0ca; line-height: 1.5; margin-bottom: 22px; }
 
+@media (min-width: 681px) and (max-width: 1200px), (min-width: 1201px) and (max-height: 820px) {
+  .hero-strip-stage { height: 440px; }
+  .ring-bg, .strips-fan { transform: scale(0.8); }
+}
+
 @media (min-width: 681px) {
   .final-strip { width: 140px; }
   .final-strip.grid { width: 200px; }
