@@ -66,6 +66,7 @@ async function compressImage(sourceUrlOrFile: string | File): Promise<string> {
       reader.onload = () => {
         img.src = reader.result as string
       }
+      reader.onerror = () => resolve('')
       reader.readAsDataURL(sourceUrlOrFile)
     } else {
       img.src = sourceUrlOrFile
@@ -97,13 +98,20 @@ function App() {
   const camera = useRef<HTMLVideoElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const stripContainerRef = useRef<HTMLDivElement>(null)
+  const photosRef = useRef<string[]>([])
+  const photoSaveQueue = useRef(Promise.resolve())
   const [cameraOn, setCameraOn] = useState(false)
+  const roomCode = room?.code
 
   useEffect(() => {
-    if (!room) return
+    photosRef.current = photos
+  }, [photos])
+
+  useEffect(() => {
+    if (!roomCode) return
     const channel = supabase
-      .channel(`room-${room.code}`)
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'rooms', filter: `code=eq.${room.code}` }, (payload: any) => {
+      .channel(`room-${roomCode}`)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'rooms', filter: `code=eq.${roomCode}` }, (payload: any) => {
         const updated = payload.new as Room
         setRoom(updated)
         if (updated.texts) setTexts(updated.texts)
@@ -115,9 +123,11 @@ function App() {
     return () => {
       supabase.removeChannel(channel)
     }
-  }, [room, role])
+  }, [roomCode, role])
 
-  useEffect(() => () => stopCamera(), [])
+  useEffect(() => {
+    return () => stopCamera()
+  }, [])
 
   async function createRoom() {
     setBusy(true)
@@ -141,6 +151,7 @@ function App() {
     }
     setRoom(newRoom)
     setRole('host')
+    photosRef.current = []
     setPhotos([])
     setTexts([])
     setScreen('shoot')
@@ -162,23 +173,35 @@ function App() {
     const r = data as Room
     setRoom(r)
     setRole('guest')
-    setPhotos(r.guest_photos ?? [])
+    photosRef.current = r.guest_photos ?? []
+    setPhotos(photosRef.current)
     setTexts(r.texts ?? [])
     setScreen('shoot')
   }
 
-  async function savePhotos(nextPhotos: string[]) {
+  function savePhotos(nextPhotos: string[]) {
     if (!room) return
-    setPhotos(nextPhotos)
+    const roomCode = room.code
     const field = role === 'host' ? 'host_photos' : 'guest_photos'
-    const { data, error: updateError } = await supabase
-      .from('rooms')
-      .update({ [field]: nextPhotos })
-      .eq('code', room.code)
-      .select()
-      .single()
-    if (updateError) setError('Foto tersimpan lokal, gagal sinkron real-time.')
-    if (data) setRoom(data as Room)
+    photosRef.current = nextPhotos
+    setPhotos(nextPhotos)
+    photoSaveQueue.current = photoSaveQueue.current
+      .then(async () => {
+        const { data, error: updateError } = await supabase
+          .from('rooms')
+          .update({ [field]: nextPhotos })
+          .eq('code', roomCode)
+          .select()
+          .single()
+        if (updateError) {
+          setError('Foto tersimpan lokal, gagal sinkron real-time.')
+        } else if (data) {
+          setRoom(data as Room)
+        }
+      })
+      .catch(() => {
+        setError('Foto tersimpan lokal, gagal sinkron real-time.')
+      })
   }
 
   async function saveTexts(nextTexts: StickerText[]) {
@@ -188,9 +211,10 @@ function App() {
   }
 
   async function addPhoto(file: File) {
-    if (photos.length >= 4) return
+    if (photosRef.current.length >= frames.length) return
     const compressed = await compressImage(file)
-    savePhotos([...photos, compressed])
+    if (!compressed || photosRef.current.length >= frames.length) return
+    savePhotos([...photosRef.current, compressed])
   }
 
   async function openCamera() {
@@ -219,7 +243,7 @@ function App() {
   }
 
   async function capture() {
-    if (!camera.current || !canvas.current || photos.length >= 4) return
+    if (!camera.current || !canvas.current || photosRef.current.length >= frames.length) return
     const context = canvas.current.getContext('2d')
     const vid = camera.current
     canvas.current.width = vid.videoWidth || 640
@@ -231,7 +255,7 @@ function App() {
     }
     const rawDataUrl = canvas.current.toDataURL('image/jpeg', 0.85)
     const compressed = await compressImage(rawDataUrl)
-    savePhotos([...photos, compressed])
+    if (compressed) savePhotos([...photosRef.current, compressed])
   }
 
   function handleAddSticker() {
@@ -288,8 +312,15 @@ function App() {
 
   async function downloadStrip() {
     if (!room) return
-    const hostPhotos = room.host_photos || []
-    const guestPhotos = room.guest_photos || []
+    const savedHostPhotos = room.host_photos || []
+    const savedGuestPhotos = room.guest_photos || []
+    const myPhotos = photos.length > 0
+      ? photos
+      : role === 'host'
+        ? savedHostPhotos
+        : savedGuestPhotos
+    const hostPhotos = role === 'host' ? myPhotos : savedHostPhotos
+    const guestPhotos = role === 'host' ? savedGuestPhotos : myPhotos
     const leftPhotos = role === 'host' ? hostPhotos : guestPhotos
     const rightPhotos = role === 'host' ? guestPhotos : hostPhotos
 
@@ -398,6 +429,9 @@ function App() {
     }
 
     const activeTexts = texts.length > 0 ? texts : (room.texts || [])
+
+    await document.fonts.ready
+
     activeTexts.forEach((st) => {
       ctx.save()
       const posX = (st.x / 100) * w
@@ -700,7 +734,7 @@ function App() {
       </div>
       <div className="shoot-content">
         <section className="camera-area">
-          <p className="counter">{photos.length + 1} / 4</p>
+          <p className="counter">{Math.min(photos.length + 1, frames.length)} / {frames.length}</p>
           <div className="camera-box">
             <video ref={camera} className={cameraOn ? '' : 'hidden'} autoPlay playsInline muted />
             {!cameraOn && (
@@ -714,17 +748,26 @@ function App() {
           <div className="camera-actions">
             {cameraOn ? (
               <>
-                <button className="capture" onClick={capture} aria-label="Ambil foto"></button>
+                <button
+                  className="capture"
+                  onClick={capture}
+                  disabled={photos.length >= frames.length}
+                  aria-label="Ambil foto"
+                ></button>
                 <button className="small-button" onClick={stopCamera}>
                   Tutup kamera
                 </button>
               </>
             ) : (
               <>
-                <button className="primary" onClick={openCamera}>
+                <button className="primary" onClick={openCamera} disabled={photos.length >= frames.length}>
                   Buka kamera
                 </button>
-                <button className="small-button" onClick={() => fileInput.current?.click()}>
+                <button
+                  className="small-button"
+                  onClick={() => fileInput.current?.click()}
+                  disabled={photos.length >= frames.length}
+                >
                   Pilih foto
                 </button>
               </>
@@ -734,7 +777,11 @@ function App() {
               hidden
               type="file"
               accept="image/*"
-              onChange={(event) => event.target.files?.[0] && addPhoto(event.target.files[0])}
+              onChange={(event) => {
+                const file = event.target.files?.[0]
+                event.currentTarget.value = ''
+                if (file) addPhoto(file)
+              }}
             />
           </div>
           <div className="shots">

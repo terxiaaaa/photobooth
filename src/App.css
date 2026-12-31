@@ -84,7 +84,7 @@ button svg { width: 15px; height: 15px; margin-left: 9px; vertical-align: -3px; 
 .mix-color-picker input[type="color"] { width: 28px; height: 28px; border: 0; background: none; cursor: pointer; border-radius: 50%; }
 
 .next { margin: 0 auto; padding: 14px 28px; font-weight: 600; border-radius: 8px; }
-.primary:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.primary:disabled, .small-button:disabled, .capture:disabled { opacity: .5; cursor: not-allowed; transform: none; }
 
 .join { display: flex; min-height: 100svh; align-items: center; justify-content: center; flex-direction: column; background: #18181d; color: #f0f0f5; }
 .join > p:not(.error) { color: #a0a0ab; margin-bottom: 28px; }

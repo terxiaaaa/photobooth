@@ -1,4 +1,4 @@
-import { createClient } from '@supabase/supabase-js'
+import { createClient, SupabaseClient } from '@supabase/supabase-js'
 
 const url = import.meta.env.VITE_SUPABASE_URL
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
@@ -39,16 +39,37 @@ if (bc) {
   }
 }
 
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeunload', () => {
+    bc?.close()
+  })
+}
+
 class MockChannel {
-  constructor(_name: string) {}
+  private readonly code: string
+  private handler: ((payload: { new: any }) => void) | null = null
+
+  constructor(name: string) {
+    this.code = name.replace(/^room-/, '')
+  }
+
   on(event: string, _filter: any, callback: (payload: any) => void) {
     if (event === 'postgres_changes') {
-      subscribers.add(callback)
+      this.handler = (payload) => {
+        if (payload.new?.code === this.code) callback(payload)
+      }
+      subscribers.add(this.handler)
     }
     return this
   }
+
   subscribe() {
     return this
+  }
+
+  unsubscribe() {
+    if (this.handler) subscribers.delete(this.handler)
+    this.handler = null
   }
 }
 
@@ -56,7 +77,8 @@ const mockSupabase = {
   channel(name: string) {
     return new MockChannel(name)
   },
-  removeChannel(_channel: any) {
+  removeChannel(channel: any) {
+    channel?.unsubscribe?.()
   },
   from(_table: string) {
     return {
@@ -108,10 +130,10 @@ const mockSupabase = {
       })
     }
   }
-}
+} as const
 
 const hasSupabaseKeys = typeof url === 'string' && url.length > 0 && typeof key === 'string' && key.length > 0
 
 export const isMockMode = !hasSupabaseKeys
 
-export const supabase = hasSupabaseKeys ? createClient(url, key) : (mockSupabase as any)
+export const supabase: SupabaseClient<any, 'public', any> = hasSupabaseKeys ? createClient(url, key) : (mockSupabase as unknown as SupabaseClient<any, 'public', any>)
